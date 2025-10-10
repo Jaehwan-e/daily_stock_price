@@ -56,6 +56,9 @@ def main():
         ("20250701","20250930")
     ]
 
+    total_tasks = len(stock_codes) * len(periods)
+    completed_tasks = 0
+
     for code in stock_codes:
         print(f"=== {code} 처리 시작 ===")
         for start_date, end_date in periods:
@@ -64,8 +67,12 @@ def main():
                 db.insert_stock_prices(daily_records)
             else:
                 print(f"{code} 조회 데이터 없음({start_date} ~ {end_date})")
-            time.sleep(0.05)  # 초당 호출 제한 고려
-        print(f"=== {code} 처리 완료 ===\n")
+
+            completed_tasks += 1
+            time.sleep(0.05)  # API 호출 간격 조절
+
+        progress = (completed_tasks / total_tasks) * 100
+        print(f"=== 처리 완료 ({progress:.2f}%) ===\n")
 
     db.close()
     print("모든 종목, 모든 기간 처리 완료")
